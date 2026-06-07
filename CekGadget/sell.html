@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jual Gadgetmu - CekGadget</title>
+    <!-- Base Styles and Specialized Styles -->
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/sell.css" />
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Load shared app state first in head -->
+    <script src="assets/js/app.js"></script>
+</head>
+
+<body class="payment-page">
+    <!-- Active guest profile session -->
+    <script>
+        const currentUser = getCurrentUser();
+    </script>
+
+    <!-- Glowing background blurs -->
+    <div class="sell-glow-1"></div>
+    <div class="sell-glow-2"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-mobile-screen"></i> CekGadget
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html#home">Home</a></li>
+                <li><a href="index.html#features">Mengapa Kami</a></li>
+                <li><a href="showcase.html">Beli Gadget</a></li>
+                <li><a href="sell.html" class="active">Jual Gadgetmu</a></li>
+            </ul>
+            <!-- Profile menu handles dynamically by app.js -->
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container sell-container" style="margin-top: 20px;">
+        
+        <!-- Back Link -->
+        <a href="index.html" class="back-to-shop" style="margin-bottom: 25px; display: inline-block;">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+        </a>
+
+        <!-- Page Header -->
+        <header class="sell-header">
+            <h1>Jual Gadgetmu & Terima Uang Tunai</h1>
+            <p>Jual iPhone bekas atau barumu dengan penawaran harga terbaik. Isi data spesifikasi di bawah, periksa taksiran instan kami, dan kirimkan pengajuanmu sekarang!</p>
+        </header>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger" id="errorAlert" style="margin-bottom: 30px; display: none; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239,68,68,0.2); padding: 15px; border-radius: 12px; color: #fca5a5; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div id="errorText"></div>
+        </div>
+
+        <!-- Two Column Grid -->
+        <div class="sell-grid">
+            
+            <!-- Left Column: Specification Form -->
+            <div class="sell-main-form">
+                
+                <form id="sellGadgetForm" onsubmit="event.preventDefault(); handleSellSubmit();">
+                    
+                    <!-- Section 1: Gadget Specifications -->
+                    <div class="sell-card glass" style="margin-bottom: 25px;">
+                        <h2><i class="fa-solid fa-mobile-screen-button"></i> Spesifikasi Gadget</h2>
+                        <p class="card-subtitle">Silakan masukkan rincian spesifikasi gadget yang ingin Anda jual.</p>
+
+                        <div class="form-row">
+                            <!-- Series Dropdown -->
+                            <div class="form-group">
+                                <label for="seriesSelect">Seri Gadget</label>
+                                <select name="series" id="seriesSelect" class="form-input" required onchange="updateModels()">
+                                    <option value="" disabled selected>Pilih Seri Gadget</option>
+                                    <option value="iPhone 17 Series">iPhone 17 Series</option>
+                                    <option value="iPhone 16 Series">iPhone 16 Series</option>
+                                    <option value="iPhone 15 Series">iPhone 15 Series</option>
+                                    <option value="iPhone 14 Series">iPhone 14 Series</option>
+                                    <option value="iPhone 13 Series">iPhone 13 Series</option>
+                                    <option value="iPhone 12 Series">iPhone 12 Series</option>
+                                    <option value="iPhone 11 Series">iPhone 11 Series</option>
+                                    <option value="iPhone X/Xs Series">iPhone X/Xs Series</option>
+                                    <option value="iPhone 8 Series">iPhone 8 Series</option>
+                                    <option value="Samsung Galaxy S26 Series">Samsung Galaxy S26 Series</option>
+                                    <option value="Samsung Galaxy S25 Series">Samsung Galaxy S25 Series</option>
+                                    <option value="Samsung Galaxy S24 Series">Samsung Galaxy S24 Series</option>
+                                    <option value="Samsung Galaxy S23 Series">Samsung Galaxy S23 Series</option>
+                                    <option value="Samsung Galaxy S22 Series">Samsung Galaxy S22 Series</option>
+                                    <option value="Samsung Galaxy A Series">Samsung Galaxy A Series</option>
+                                </select>
+                            </div>
+
+                            <!-- Model Dropdown -->
+                            <div class="form-group">
+                                <label for="modelSelect">Model Gadget</label>
+                                <select name="gadget_name" id="modelSelect" class="form-input" required onchange="calculateLivePrice()">
+                                    <option value="" disabled selected>Pilih Seri Terlebih Dahulu</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <!-- Storage -->
+                            <div class="form-group">
+                                <label for="storageSelect">Kapasitas Penyimpanan</label>
+                                <select name="storage" id="storageSelect" class="form-input" required onchange="calculateLivePrice()">
+                                    <option value="128GB">128 GB</option>
+                                    <option value="256GB" selected>256 GB</option>
+                                    <option value="512GB">512 GB</option>
+                                    <option value="1TB">1 TB</option>
+                                </select>
+                            </div>
+
+                            <!-- Color -->
+                            <div class="form-group">
+                                <label for="colorInput">Warna Gadget</label>
+                                <input type="text" name="color" id="colorInput" class="form-input" placeholder="Contoh: Space Gray, Deep Purple" required />
+                            </div>
+                        </div>
+
+                        <!-- Condition -->
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="conditionSelect">Kondisi Fisik Gadget</label>
+                            <select name="condition_status" id="conditionSelect" class="form-input" required onchange="calculateLivePrice()">
+                                <option value="Baru (BNIB)">Baru (BNIB - Box Tersegel & Utuh)</option>
+                                <option value="Bekas (Like New)" selected>Bekas (Like New - Mulus Tanpa Goresan)</option>
+                                <option value="Bekas (Mulus 99%)">Bekas (Mulus 99% - Goresan Halus Tak Terlihat)</option>
+                                <option value="Bekas (Mulus 95%)">Bekas (Mulus 95% - Lecet Pemakaian Sangat Minim)</option>
+                                <option value="Bekas (Lecet Pemakaian)">Bekas (Lecet Pemakaian Wajar / Ada Dent Kecil)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Accessories & Photo -->
+                    <div class="sell-card glass" style="margin-bottom: 25px;">
+                        <h2><i class="fa-solid fa-box-open"></i> Kelengkapan & Foto</h2>
+                        <p class="card-subtitle">Pilih aksesoris bawaan yang masih ada dan unggah foto fisik aslinya.</p>
+
+                        <!-- Accessories Checkboxes -->
+                        <div class="form-group" style="margin-bottom: 30px;">
+                            <label style="margin-bottom: 12px; display: block;">Kelengkapan Aksesoris (Bisa Pilih Lebih dari Satu)</label>
+                            <div class="accessories-grid">
+                                <label class="accessory-checkbox-card" id="lbl-box">
+                                    <input type="checkbox" name="accessories[]" value="Box Original" checked onchange="toggleAccessory('box')" />
+                                    <span>Box / Dus</span>
+                                </label>
+                                <label class="accessory-checkbox-card" id="lbl-charger">
+                                    <input type="checkbox" name="accessories[]" value="Adaptor Charger" checked onchange="toggleAccessory('charger')" />
+                                    <span>Charger</span>
+                                </label>
+                                <label class="accessory-checkbox-card" id="lbl-cable">
+                                    <input type="checkbox" name="accessories[]" value="Kabel Data" checked onchange="toggleAccessory('cable')" />
+                                    <span>Kabel Data</span>
+                                </label>
+                                <label class="accessory-checkbox-card" id="lbl-handsfree">
+                                    <input type="checkbox" name="accessories[]" value="Earphone Original" onchange="toggleAccessory('handsfree')" />
+                                    <span>Earphone</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Image File Upload Dropzone -->
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Foto Fisik Gadget (Maks. 5MB, format JPG/PNG/WebP)</label>
+                            <div class="photo-upload-container">
+                                <div class="photo-preview-box" id="imagePreviewBox">
+                                    <div class="upload-placeholder" id="uploadPlaceholder">
+                                        <i class="fa-solid fa-camera"></i>
+                                        <span style="font-size: 0.8rem;">Pratinjau Foto</span>
+                                    </div>
+                                    <img src="#" alt="Pratinjau Unggahan" id="previewImg" style="display: none;" />
+                                </div>
+                                <div class="photo-upload-btn-wrapper">
+                                    <label for="photoFile" class="file-input-label">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> Pilih Foto Fisik
+                                    </label>
+                                    <input type="file" name="photo" id="photoFile" accept="image/*" style="display: none;" onchange="previewImage(this)" />
+                                    <p>Unggah foto bagian depan dan belakang layar menyala agar mempercepat tim verifikasi CekGadget menilai kecocokan harga.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Expected Pricing & Remarks -->
+                    <div class="sell-card glass">
+                        <h2><i class="fa-solid fa-comments"></i> Informasi Tambahan</h2>
+                        <p class="card-subtitle">Tentukan harga harapan Anda dan masukkan deskripsi kondisi detailnya.</p>
+
+                        <!-- Expected Price Input -->
+                        <div class="form-group">
+                            <label for="priceInput">Harga Harapan Anda (Rupiah)</label>
+                            <div style="position: relative; width: 100%;">
+                                <span style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--primary-color);">Rp</span>
+                                <input type="number" name="expected_price" id="priceInput" class="form-input" placeholder="Masukkan angka saja, contoh: 14500000" style="padding-left: 45px;" required />
+                            </div>
+                        </div>
+
+                        <!-- Description Details -->
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="descTextarea">Deskripsi Tambahan / Catatan Kondisi Gadget</label>
+                            <textarea name="description" id="descTextarea" class="form-input" placeholder="Tuliskan jika ada lecet di pojok tertentu, kesehatan baterai (Battery Health) saat ini, garansi iBox aktif atau internasional, dan rincian lainnya..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Data Diri & Kontak Penjual -->
+                    <div class="sell-card glass" style="margin-bottom: 25px;">
+                        <h2><i class="fa-solid fa-address-book"></i> Data Diri & Kontak Penjual</h2>
+                        <p class="card-subtitle">Masukkan informasi kontak Anda agar tim kami dapat menghubungi Anda untuk verifikasi dan COD/penjemputan barang.</p>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="sellerName">Nama Lengkap</label>
+                                <input type="text" name="seller_name" id="sellerName" class="form-input" placeholder="Contoh: Budi Santoso" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="sellerPhone">Nomor WhatsApp / HP</label>
+                                <input type="tel" name="seller_phone" id="sellerPhone" class="form-input" placeholder="Contoh: 08123456789" required />
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group" style="width: 100%;">
+                                <label for="sellerEmail">Alamat Email</label>
+                                <input type="email" name="seller_email" id="sellerEmail" class="form-input" placeholder="Contoh: budi@gmail.com" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="sellerAddress">Alamat Lengkap (Penjemputan / COD)</label>
+                            <textarea name="seller_address" id="sellerAddress" class="form-input" placeholder="Tuliskan alamat lengkap Anda (jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota, kode pos)..." required></textarea>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Right Column: Interactive Appraiser Sidebar -->
+            <aside class="order-summary-card valuation-card glass">
+                <h2><i class="fa-solid fa-calculator"></i> Penaksir Harga</h2>
+                <p class="card-subtitle" style="margin-bottom: 15px;">Taksiran kecocokan harga berdasarkan algoritma penilai CekGadget.</p>
+
+                <!-- Glow Appraiser Display -->
+                <div class="valuation-box" id="valuationBox">
+                    <span class="title"><i class="fa-solid fa-circle-nodes"></i> Estimasi Taksiran Kami</span>
+                    <span class="price-range" id="priceRangeText">Rp 0 - Rp 0</span>
+                    <p class="info" id="valuationModelText">Silakan lengkapi spesifikasi gadget di sebelah kiri.</p>
+                </div>
+
+                <!-- Specs summary breakdown -->
+                <div class="pricing-breakdown" style="border-top: none; padding-top: 0; margin-bottom: 25px;">
+                    <div class="val-row">
+                        <span class="label">Seri Pilihan:</span>
+                        <span class="value" id="sum-series">-</span>
+                    </div>
+                    <div class="val-row">
+                        <span class="label">Model:</span>
+                        <span class="value" id="sum-model">-</span>
+                    </div>
+                    <div class="val-row">
+                        <span class="label">Penyimpanan:</span>
+                        <span class="value" id="sum-storage">-</span>
+                    </div>
+                    <div class="val-row">
+                        <span class="label">Kondisi Fisik:</span>
+                        <span class="value" id="sum-condition">-</span>
+                    </div>
+                </div>
+
+                <!-- Guarantee Seal -->
+                <div class="guaranteed-box" style="margin-bottom: 25px;">
+                    <i class="fa-solid fa-shield-halved" style="color: var(--primary-color);"></i>
+                    <p>Taksiran harga bersifat estimasi. Keputusan harga akhir yang sah diberikan setelah tim teknisi ahli kami melakukan inspeksi fisik gadget secara langsung.</p>
+                </div>
+
+                <!-- Submit Button triggers the form submission -->
+                <button type="button" onclick="submitForm()" class="btn btn-primary submit-sell-btn">
+                    <i class="fa-solid fa-handshake"></i> Ajukan Penjualan
+                </button>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Success Modal Dialog Popup -->
+    <div class="payment-modal" id="successSellModal">
+        <div class="modal-content glass" style="max-width: 500px;">
+            <div class="modal-icon-wrapper" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: #10b981;">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2>Pengajuan Penjualan Berhasil!</h2>
+            <p>Pengajuan jual gadget Anda telah diterima secara resmi oleh tim CekGadget. Tim kami akan segera meninjau detail fisik gadget Anda dalam waktu 1x24 jam.</p>
+            
+            <div class="modal-details">
+                <div class="modal-details-row">
+                    <span>ID Pengajuan:</span>
+                    <span class="val" id="modal-code" style="color: var(--primary-color); font-weight: 700;">-</span>
+                </div>
+                <div class="modal-details-row">
+                    <span>Gadget:</span>
+                    <span class="val" id="modal-name">-</span>
+                </div>
+                <div class="modal-details-row">
+                    <span>Kondisi Fisik:</span>
+                    <span class="val" id="modal-condition">-</span>
+                </div>
+                <div class="modal-details-row">
+                    <span>Aksesoris Bawaan:</span>
+                    <span class="val" id="modal-accessories" style="font-size: 0.82rem;">-</span>
+                </div>
+                <div class="modal-details-row">
+                    <span>Harga Harapan:</span>
+                    <span class="val" id="modal-price" style="color: #10b981; font-weight: 700;">-</span>
+                </div>
+            </div>
+
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 25px; line-height: 1.4;">
+                <i class="fa-solid fa-circle-info" style="color: var(--primary-color); margin-right: 5px;"></i> Instruksi selanjutnya mengenai asuransi pengiriman gadget / COD ke cabang terdekat telah kami kirimkan ke email akun Anda.
+            </p>
+
+            <button onclick="window.location.reload();" class="btn btn-primary modal-btn" style="width: 100%;">
+                <i class="fa-solid fa-circle-check"></i> Oke, Selesai
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="index.html" class="logo">
+                        <i class="fa-solid fa-mobile-screen"></i> CekGadget.id
+                    </a>
+                    <p>Platform terpercaya untuk jual beli gadget impian Anda. Temukan penawaran terbaik setiap harinya.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Tautan Cepat</h4>
+                    <ul>
+                        <li><a href="index.html#home">Home</a></li>
+                        <li><a href="showcase.html">Beli Gadget</a></li>
+                        <li><a href="sell.html">Jual Gadget</a></li>
+                        <li><a href="admin.html"><i class="fa-solid fa-user-shield"></i> Portal Admin</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Hubungi Kami</h4>
+                    <ul>
+                        <li><i class="fa-solid fa-envelope"></i> CekGadget.id</li>
+                        <li><i class="fa-solid fa-phone"></i> +62 812 3456 7890</li>
+                        <li><i class="fa-solid fa-location-dot"></i> Yogyakarta, Indonesia</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 CekGadget.id. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Actions & Live Valuation Appraiser -->
+    <script>
+        // Data Model Gadget dan Harga Dasarnya
+        const iphoneData = {
+            'iPhone 17 Series': [
+                { name: 'iPhone 17 Pro Max', basePrice: 20000000 },
+                { name: 'iPhone 17 Pro', basePrice: 17000000 },
+                { name: 'iPhone 17 Plus', basePrice: 15000000 },
+                { name: 'iPhone 17', basePrice: 13000000 }
+            ],
+            'iPhone 16 Series': [
+                { name: 'iPhone 16 Pro Max', basePrice: 18000000 },
+                { name: 'iPhone 16 Pro', basePrice: 15000000 },
+                { name: 'iPhone 16 Plus', basePrice: 13000000 },
+                { name: 'iPhone 16', basePrice: 11500000 }
+            ],
+            'iPhone 15 Series': [
+                { name: 'iPhone 15 Pro Max', basePrice: 15500000 },
+                { name: 'iPhone 15 Pro', basePrice: 13000000 },
+                { name: 'iPhone 15 Plus', basePrice: 11000000 },
+                { name: 'iPhone 15', basePrice: 9500000 }
+            ],
+            'iPhone 14 Series': [
+                { name: 'iPhone 14 Pro Max', basePrice: 12500000 },
+                { name: 'iPhone 14 Pro', basePrice: 11000000 },
+                { name: 'iPhone 14 Plus', basePrice: 9000000 },
+                { name: 'iPhone 14', basePrice: 8000000 }
+            ],
+            'iPhone 13 Series': [
+                { name: 'iPhone 13 Pro Max', basePrice: 9500000 },
+                { name: 'iPhone 13 Pro', basePrice: 8500000 },
+                { name: 'iPhone 13', basePrice: 6800000 }
+            ],
+            'iPhone 12 Series': [
+                { name: 'iPhone 12 Pro Max', basePrice: 7500000 },
+                { name: 'iPhone 12 Pro', basePrice: 6800000 },
+                { name: 'iPhone 12', basePrice: 5500000 },
+                { name: 'iPhone 12 Mini', basePrice: 4500000 }
+            ],
+            'iPhone 11 Series': [
+                { name: 'iPhone 11 Pro Max', basePrice: 5500000 },
+                { name: 'iPhone 11 Pro', basePrice: 4800000 },
+                { name: 'iPhone 11', basePrice: 4000000 }
+            ],
+            'iPhone X/Xs Series': [
+                { name: 'iPhone Xs Max', basePrice: 4500000 },
+                { name: 'iPhone Xs', basePrice: 3800000 },
+                { name: 'iPhone X', basePrice: 3200000 }
+            ],
+            'iPhone 8 Series': [
+                { name: 'iPhone 8 Plus', basePrice: 2500000 },
+                { name: 'iPhone 8', basePrice: 2000000 }
+            ],
+            'Samsung Galaxy S26 Series': [
+                { name: 'Samsung Galaxy S26 Ultra', basePrice: 19500000 },
+                { name: 'Samsung Galaxy S26+', basePrice: 16500000 },
+                { name: 'Samsung Galaxy S26', basePrice: 14000000 }
+            ],
+            'Samsung Galaxy S25 Series': [
+                { name: 'Samsung Galaxy S25 Ultra', basePrice: 18000000 },
+                { name: 'Samsung Galaxy S25+', basePrice: 15000000 },
+                { name: 'Samsung Galaxy S25', basePrice: 12500000 },
+                { name: 'Samsung Galaxy S25 FE', basePrice: 9500000 }
+            ],
+            'Samsung Galaxy S24 Series': [
+                { name: 'Samsung Galaxy S24 Ultra', basePrice: 16000000 },
+                { name: 'Samsung Galaxy S24+', basePrice: 13500000 },
+                { name: 'Samsung Galaxy S24', basePrice: 11000000 },
+                { name: 'Samsung Galaxy S24 FE', basePrice: 8000000 }
+            ],
+            'Samsung Galaxy S23 Series': [
+                { name: 'Samsung Galaxy S23 Ultra', basePrice: 13500000 },
+                { name: 'Samsung Galaxy S23+', basePrice: 11500000 },
+                { name: 'Samsung Galaxy S23', basePrice: 9000000 },
+                { name: 'Samsung Galaxy S23 FE', basePrice: 6800000 }
+            ],
+            'Samsung Galaxy S22 Series': [
+                { name: 'Samsung Galaxy S22 Ultra', basePrice: 11000000 },
+                { name: 'Samsung Galaxy S22+', basePrice: 9000000 },
+                { name: 'Samsung Galaxy S22', basePrice: 7500000 }
+            ],
+            'Samsung Galaxy A Series': [
+                { name: 'Samsung Galaxy A55 5G', basePrice: 5200000 },
+                { name: 'Samsung Galaxy A35 5G', basePrice: 4200000 },
+                { name: 'Samsung Galaxy A25 5G', basePrice: 3200000 },
+                { name: 'Samsung Galaxy A15 5G', basePrice: 2500000 },
+                { name: 'Samsung Galaxy A15', basePrice: 2200000 },
+                { name: 'Samsung Galaxy A05s', basePrice: 18000000 / 10 }, // 1.8M
+                { name: 'Samsung Galaxy A05', basePrice: 1300000 }
+            ]
+        };
+
+        let uploadedBase64Photo = '';
+
+        // Update Pilihan Model Berdasarkan Seri yang Dipilih
+        function updateModels() {
+            const seriesSelect = document.getElementById('seriesSelect');
+            const modelSelect = document.getElementById('modelSelect');
+            const selectedSeries = seriesSelect.value;
+            
+            // Bersihkan model sebelumnya
+            modelSelect.innerHTML = '<option value="" disabled selected>Pilih Model Gadget</option>';
+            
+            if (iphoneData[selectedSeries]) {
+                iphoneData[selectedSeries].forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model.name;
+                    option.text = model.name;
+                    option.dataset.price = model.basePrice;
+                    modelSelect.appendChild(option);
+                });
+                
+                // Set model pertama terpilih secara otomatis untuk mempermudah user
+                modelSelect.selectedIndex = 1;
+            }
+            
+            calculateLivePrice();
+        }
+
+        // Hitung Taksiran Harga Live
+        function calculateLivePrice() {
+            const seriesSelect = document.getElementById('seriesSelect');
+            const modelSelect = document.getElementById('modelSelect');
+            const storageSelect = document.getElementById('storageSelect');
+            const conditionSelect = document.getElementById('conditionSelect');
+            
+            // Elemen Display
+            const priceRangeText = document.getElementById('priceRangeText');
+            const valuationModelText = document.getElementById('valuationModelText');
+            const sumSeries = document.getElementById('sum-series');
+            const sumModel = document.getElementById('sum-model');
+            const sumStorage = document.getElementById('sum-storage');
+            const sumCondition = document.getElementById('sum-condition');
+            
+            // Jalankan validasi pilihan
+            if (!seriesSelect.value || !modelSelect.value) {
+                priceRangeText.innerText = 'Rp 0';
+                valuationModelText.innerText = 'Silakan pilih seri dan model gadget terlebih dahulu.';
+                return;
+            }
+
+            // Ambil data harga dasar model
+            const selectedOption = modelSelect.options[modelSelect.selectedIndex];
+            const basePrice = parseInt(selectedOption.dataset.price || 0);
+            
+            // Pengali Kapasitas Storage
+            let storageMultiplier = 1.0;
+            switch (storageSelect.value) {
+                case '128GB': storageMultiplier = 1.0; break;
+                case '256GB': storageMultiplier = 1.10; break;
+                case '512GB': storageMultiplier = 1.25; break;
+                case '1TB': storageMultiplier = 1.40; break;
+            }
+
+            // Pengali Kondisi Fisik
+            let conditionMultiplier = 1.0;
+            switch (conditionSelect.value) {
+                case 'Baru (BNIB)': conditionMultiplier = 1.20; break;
+                case 'Bekas (Like New)': conditionMultiplier = 1.0; break;
+                case 'Bekas (Mulus 99%)': conditionMultiplier = 0.95; break;
+                case 'Bekas (Mulus 95%)': conditionMultiplier = 0.88; break;
+                case 'Bekas (Lecet Pemakaian)': conditionMultiplier = 0.75; break;
+            }
+
+            // Hitung Estimasi Rentang Harga
+            const rawCalculated = basePrice * storageMultiplier * conditionMultiplier;
+            const minEstimate = Math.floor(rawCalculated * 0.92 / 1000) * 1000;
+            const maxEstimate = Math.ceil(rawCalculated * 1.05 / 1000) * 1000;
+
+            // Format Rupiah
+            const formattedMin = 'Rp ' + minEstimate.toLocaleString('id-ID');
+            const formattedMax = 'Rp ' + maxEstimate.toLocaleString('id-ID');
+
+            // Update Tampilan Box
+            priceRangeText.innerText = formattedMin + ' - ' + formattedMax;
+            valuationModelText.innerText = 'Estimasi taksiran untuk ' + modelSelect.value + ' ' + storageSelect.value + ' dalam kondisi ' + conditionSelect.value.split(' ')[0] + '.';
+
+            // Update Panel Rincian Ringkasan
+            sumSeries.innerText = seriesSelect.value;
+            sumModel.innerText = modelSelect.value;
+            sumStorage.innerText = storageSelect.value;
+            sumCondition.innerText = conditionSelect.value;
+
+            // Set harga taksiran tengah-tengah ke input harga harapan user jika kosong
+            const priceInput = document.getElementById('priceInput');
+            if (priceInput.value === '') {
+                priceInput.placeholder = 'Rekomendasi: ' + Math.round((minEstimate + maxEstimate) / 2);
+            }
+        }
+
+        // Toggle selected styling kelas untuk aksesoris checkbox
+        function toggleAccessory(name) {
+            const card = document.getElementById('lbl-' + name);
+            if (card) {
+                card.classList.toggle('selected');
+            }
+        }
+
+        // Atur Visual Status Awal Seleksi Aksesoris
+        document.querySelectorAll('.accessory-checkbox-card input[type="checkbox"]').forEach(chk => {
+            const label = chk.closest('.accessory-checkbox-card');
+            if (chk.checked && label) {
+                label.classList.add('selected');
+            }
+        });
+
+        // Pratinjau Foto Asli secara Instan
+        function previewImage(input) {
+            const previewBox = document.getElementById('imagePreviewBox');
+            const previewImg = document.getElementById('previewImg');
+            const placeholder = document.getElementById('uploadPlaceholder');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    uploadedBase64Photo = e.target.result; // Save Base64 code
+                    previewImg.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    previewBox.classList.add('has-image');
+                }
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Submit Form Trigger
+        function submitForm() {
+            const form = document.getElementById('sellGadgetForm');
+            
+            // Check HTML5 Form validity
+            if (form.checkValidity()) {
+                handleSellSubmit();
+            } else {
+                form.reportValidity();
+            }
+        }
+
+        // Submit Logic (Store to localStorage)
+        function handleSellSubmit() {
+            const errorAlert = document.getElementById('errorAlert');
+            const errorText = document.getElementById('errorText');
+            errorAlert.style.display = 'none';
+
+            const seriesSelect = document.getElementById('seriesSelect').value;
+            const modelSelect = document.getElementById('modelSelect').value;
+            const storageSelect = document.getElementById('storageSelect').value;
+            const colorInput = document.getElementById('colorInput').value.trim();
+            const conditionSelect = document.getElementById('conditionSelect').value;
+            const priceInput = document.getElementById('priceInput').value;
+            const descTextarea = document.getElementById('descTextarea').value.trim();
+
+            const sellerName = document.getElementById('sellerName').value.trim();
+            const sellerPhone = document.getElementById('sellerPhone').value.trim();
+            const sellerEmail = document.getElementById('sellerEmail').value.trim();
+            const sellerAddress = document.getElementById('sellerAddress').value.trim();
+
+            if (!seriesSelect || !modelSelect || !storageSelect || !colorInput || !conditionSelect || !priceInput || !sellerName || !sellerPhone || !sellerEmail || !sellerAddress) {
+                errorText.textContent = 'Semua kolom spesifikasi gadget dan data diri wajib diisi!';
+                errorAlert.style.display = 'flex';
+                errorAlert.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
+            if (!uploadedBase64Photo) {
+                errorText.textContent = 'Harap pilih dan unggah foto fisik gadget terlebih dahulu!';
+                errorAlert.style.display = 'flex';
+                errorAlert.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
+            const accessoriesArr = [];
+            document.querySelectorAll('input[name="accessories[]"]:checked').forEach(chk => {
+                accessoriesArr.push(chk.value);
+            });
+            const accessories = accessoriesArr.length > 0 ? accessoriesArr.join(', ') : 'Tidak Ada';
+
+            // Save submission to LocalStorage list
+            const submissions = JSON.parse(localStorage.getItem('cekgadget_submissions')) || [];
+            const nextId = submissions.length > 0 ? Math.max(...submissions.map(s => s.id)) + 1 : 1;
+
+            const newSubmission = {
+                id: nextId,
+                seller_name: sellerName,
+                seller_phone: sellerPhone,
+                seller_email: sellerEmail,
+                seller_address: sellerAddress,
+                gadget_name: modelSelect,
+                series: seriesSelect,
+                storage: storageSelect,
+                color: colorInput,
+                condition_status: conditionSelect,
+                accessories: accessories,
+                expected_price: parseInt(priceInput),
+                description: descTextarea,
+                photo: uploadedBase64Photo || 'assets/images/default-phone.png',
+                status: 'Pending',
+                created_at: new Date().toISOString()
+            };
+
+            submissions.push(newSubmission);
+            localStorage.setItem('cekgadget_submissions', JSON.stringify(submissions));
+
+            // Populate Modal dynamic values
+            document.getElementById('modal-code').textContent = 'CG-SELL-' + (10000 + nextId);
+            document.getElementById('modal-name').textContent = modelSelect + ' (' + storageSelect + ', ' + colorInput + ')';
+            document.getElementById('modal-condition').textContent = conditionSelect;
+            document.getElementById('modal-accessories').textContent = accessories;
+            document.getElementById('modal-price').textContent = 'Rp ' + parseInt(priceInput).toLocaleString('id-ID');
+
+            // Show Success Modal
+            const successSellModal = document.getElementById('successSellModal');
+            successSellModal.classList.add('active');
+        }
+
+        // Access restriction for admin
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('cekgadget_admin_logged_in') === 'true') {
+                const sellGrid = document.querySelector('.sell-grid');
+                if (sellGrid) {
+                    sellGrid.innerHTML = `
+                        <div class="sell-card glass" style="grid-column: span 2; text-align: center; padding: 50px 30px; margin: 40px auto; max-width: 600px; border-radius: 20px;">
+                            <div class="modal-icon-wrapper" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: #ef4444; margin: 0 auto 20px auto; width: 80px; height: 80px; font-size: 2.2rem; display: flex; align-items: center; justify-content: center; border-radius: 50%;">
+                                <i class="fa-solid fa-user-slash"></i>
+                            </div>
+                            <h2 style="font-size: 1.8rem; margin-bottom: 15px;">Akses Dibatasi untuk Admin</h2>
+                            <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 25px;">
+                                Sebagai Administrator CekGadget, Anda hanya diizinkan untuk mengelola katalog showcase dan memproses pengajuan penjualan dari pelanggan di Panel Admin. Anda tidak diperkenankan melakukan transaksi jual/beli gadget pribadi.
+                            </p>
+                            <a href="admin.html" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
+                                <i class="fa-solid fa-gauge"></i> Masuk ke Admin Dashboard
+                            </a>
+                        </div>
+                    `;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

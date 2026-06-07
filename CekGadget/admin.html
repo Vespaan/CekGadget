@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel - CekGadget</title>
+    <!-- Base Styles and Specialized Styles -->
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/auth.css" />
+    <link rel="stylesheet" href="assets/css/admin.css" />
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Load shared app state first -->
+    <script src="assets/js/app.js"></script>
+</head>
+
+<body class="admin-page">
+    <!-- Background glow elements -->
+    <div class="admin-glow-1"></div>
+    <div class="admin-glow-2"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-mobile-screen"></i> CekGadget
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html#home">Home</a></li>
+                <li><a href="index.html#features">Mengapa Kami</a></li>
+                <li><a href="showcase.html">Beli Gadget</a></li>
+                <li><a href="sell.html">Jual Gadgetmu</a></li>
+            </ul>
+            <!-- User menu loaded dynamically by app.js -->
+        </div>
+    </nav>
+
+    <!-- SECTION 1: Login Form (Shown if not logged in) -->
+    <div id="loginView" class="admin-login-wrapper" style="display: none;">
+        <div class="admin-login-card glass">
+            <div class="admin-login-header">
+                <i class="fa-solid fa-user-shield"></i>
+                <h2>Admin Login</h2>
+                <p>Silakan masuk untuk mengelola portal CekGadget.</p>
+            </div>
+            
+            <div id="loginError" class="alert alert-danger" style="display: none;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <div id="loginErrorText">Email atau kata sandi salah!</div>
+            </div>
+
+            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                <div class="input-group">
+                    <input type="text" id="adminEmail" placeholder=" " required />
+                    <label for="adminEmail">Username / Email Admin</label>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="adminPassword" placeholder=" " required />
+                    <label for="adminPassword">Kata Sandi</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary auth-btn" style="width: 100%;">
+                    Masuk sebagai Admin <i class="fa-solid fa-right-to-bracket"></i>
+                </button>
+            </form>
+            
+            <div class="text-center" style="margin-top: 20px;">
+                <a href="index.html" class="btn btn-outline btn-sm" style="border-radius: 30px; font-size: 0.85rem;">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: Admin Dashboard (Shown if logged in) -->
+    <div id="dashboardView" class="admin-dashboard-container" style="display: none;">
+        
+        <!-- Header -->
+        <div class="admin-header-row">
+            <div>
+                <h1>Admin <span>Dashboard</span></h1>
+                <p style="color: var(--text-muted); margin-top: 5px;">Kelola tampilan halaman utama dan produk showcase CekGadget.</p>
+            </div>
+            <div>
+                <button onclick="adminLogout()" class="btn btn-outline" style="border-color: #ef4444; color: #ef4444;">
+                    Keluar <i class="fa-solid fa-right-from-bracket" style="margin-left: 5px;"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="admin-stats-grid">
+            <div class="stat-card glass">
+                <div class="stat-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                <div class="stat-details">
+                    <h3>Total Produk</h3>
+                    <p id="statTotalProducts">0</p>
+                </div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-icon" style="color: #fbbf24; background: rgba(245, 158, 11, 0.1);"><i class="fa-solid fa-star"></i></div>
+                <div class="stat-details">
+                    <h3>Produk Baru (BNIB)</h3>
+                    <p id="statNewProducts">0</p>
+                </div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-icon" style="color: #34d399; background: rgba(16, 185, 129, 0.1);"><i class="fa-solid fa-wallet"></i></div>
+                <div class="stat-details">
+                    <h3>Bekas Premium</h3>
+                    <p id="statUsedProducts">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="admin-tabs">
+            <button class="admin-tab-btn active" onclick="switchTab('showcaseTab', this)">
+                <i class="fa-solid fa-list-check"></i> Kelola Showcase
+            </button>
+            <button class="admin-tab-btn" onclick="switchTab('submissionsTab', this)">
+                <i class="fa-solid fa-handshake"></i> Kelola Pengajuan
+            </button>
+            <button class="admin-tab-btn" onclick="switchTab('heroTab', this)">
+                <i class="fa-solid fa-image"></i> Edit Hero Halaman Utama
+            </button>
+        </div>
+
+        <!-- TAB CONTENT 1: SHOWCASE MANAGER -->
+        <div id="showcaseTab" class="tab-content active">
+            <div class="product-manager-card glass">
+                <div class="section-header-actions">
+                    <div>
+                        <h2><i class="fa-solid fa-boxes-stacked" style="color: var(--primary-color);"></i> Katalog Produk Showcase</h2>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Tambah, ubah, atau hapus item iPhone yang dipajang di showcase.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openProductModal('add')">
+                        <i class="fa-solid fa-plus"></i> Tambah iPhone Baru
+                    </button>
+                </div>
+
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Produk</th>
+                                <th>Seri</th>
+                                <th>Storage & Warna</th>
+                                <th>Kondisi</th>
+                                <th>Harga</th>
+                                <th style="text-align: center;">Badge</th>
+                                <th style="text-align: center;">Stok</th>
+                                <th style="text-align: center;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProductTableBody">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT 2: HERO IMAGE EDITOR -->
+        <div id="heroTab" class="tab-content">
+            <div class="glass" style="padding: 35px; margin-bottom: 30px;">
+                <div class="hero-editor-layout">
+                    <!-- Left: Form Editor -->
+                    <div class="editor-panel">
+                        <h2><i class="fa-solid fa-sliders" style="color: var(--primary-color);"></i> Konfigurasi Gambar Hero</h2>
+                        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 25px;">Ubah tampilan gambar gadget utama yang melayang di halaman beranda (dashboard utama).</p>
+                        
+                        <form id="heroForm" onsubmit="saveHeroImage(event)">
+                            <div class="editor-form-group">
+                                <label for="heroImageUrl">URL Gambar Handphone (Kustom)</label>
+                                <input type="url" id="heroImageUrl" placeholder="Masukkan URL Gambar (https://...)" oninput="updateHeroPreview(this.value)" required />
+                            </div>
+
+                            <div class="editor-form-group">
+                                <label>Pilih dari Gambar Preset Premium</label>
+                                <div class="preset-grid">
+                                    <div class="preset-item" onclick="selectPreset('https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=600&q=80')">
+                                        <img src="https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=600&q=80" alt="Preset 1">
+                                    </div>
+                                    <div class="preset-item" onclick="selectPreset('https://images.unsplash.com/photo-1605787020600-b9ebd5df1d07?auto=format&fit=crop&w=600&q=80')">
+                                        <img src="https://images.unsplash.com/photo-1605787020600-b9ebd5df1d07?auto=format&fit=crop&w=600&q=80" alt="Preset 2">
+                                    </div>
+                                    <div class="preset-item" onclick="selectPreset('https://images.unsplash.com/photo-1592899677974-c46414c75f0a?auto=format&fit=crop&w=600&q=80')">
+                                        <img src="https://images.unsplash.com/photo-1592899677974-c46414c75f0a?auto=format&fit=crop&w=600&q=80" alt="Preset 3">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                                <button type="submit" class="btn btn-primary">Simpan Gambar <i class="fa-solid fa-save" style="margin-left: 5px;"></i></button>
+                                <button type="button" class="btn btn-outline" onclick="resetHeroImage()" style="border-color: #ef4444; color: #ef4444;">Reset ke Default</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Right: Preview Box -->
+                    <div class="preview-panel" style="border-left: 1px solid var(--glass-border);">
+                        <h3>Pratinjau Live</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 5px;">Tampilan gambar di hero beranda Anda.</p>
+                        
+                        <div class="preview-box">
+                            <img id="heroLivePreview" src="assets/images/hero.png" alt="Live Preview" onerror="this.src='assets/images/hero.png'">
+                        </div>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-circle-info"></i> Efek melayang mengapung aktif di halaman utama.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- TAB CONTENT 3: SUBMISSIONS MANAGER -->
+        <div id="submissionsTab" class="tab-content">
+            <div class="product-manager-card glass">
+                <div class="section-header-actions">
+                    <div>
+                        <h2><i class="fa-solid fa-handshake" style="color: var(--primary-color);"></i> Pengajuan Penjualan Gadget</h2>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Daftar pengajuan jual gadget dari pembeli. Anda dapat menyetujui (ACC) untuk memasukkannya ke etalase atau menolaknya.</p>
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Pengirim (Seller)</th>
+                                <th>Detail Gadget</th>
+                                <th>Storage & Warna</th>
+                                <th>Kondisi</th>
+                                <th>Aksesoris</th>
+                                <th>Harga Harapan</th>
+                                <th>Catatan Pembeli</th>
+                                <th style="text-align: center;">Foto Fisik</th>
+                                <th style="text-align: center;">Status</th>
+                                <th style="text-align: center; width: 150px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminSubmissionsTableBody">
+                            <!-- Dynamic Submissions Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PRODUCT MODAL (ADD & EDIT) -->
+    <div id="productModal" class="admin-modal">
+        <div class="modal-card glass">
+            <span class="modal-close" onclick="closeProductModal()">&times;</span>
+            <h3 id="modalTitle"><i class="fa-solid fa-mobile-screen-button"></i> Tambah iPhone Baru</h3>
+            
+            <form id="productForm" onsubmit="saveProductData(event)">
+                <input type="hidden" id="formProductId" />
+                <input type="hidden" id="formProductAction" value="add" />
+
+                <div class="editor-form-group">
+                    <label for="prodName">Nama Produk (Contoh: iPhone 16 Pro Max - 256GB)</label>
+                    <input type="text" id="prodName" placeholder="Masukkan nama & spesifikasi utama" required />
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="editor-form-group">
+                        <label for="prodSeries">Seri Gadget</label>
+                        <select id="prodSeries" required>
+                            <option value="iPhone 17 Series">iPhone 17 Series</option>
+                            <option value="iPhone 16 Series">iPhone 16 Series</option>
+                            <option value="iPhone 15 Series">iPhone 15 Series</option>
+                            <option value="iPhone 14 Series">iPhone 14 Series</option>
+                            <option value="iPhone 13 Series">iPhone 13 Series</option>
+                            <option value="iPhone 12 Series">iPhone 12 Series</option>
+                            <option value="iPhone 11 Series">iPhone 11 Series</option>
+                            <option value="iPhone X/Xs Series">iPhone X/Xs Series</option>
+                            <option value="iPhone 8 Series">iPhone 8 Series</option>
+                            <option value="Samsung Galaxy S26 Series">Samsung Galaxy S26 Series</option>
+                            <option value="Samsung Galaxy S25 Series">Samsung Galaxy S25 Series</option>
+                            <option value="Samsung Galaxy S24 Series">Samsung Galaxy S24 Series</option>
+                            <option value="Samsung Galaxy S23 Series">Samsung Galaxy S23 Series</option>
+                            <option value="Samsung Galaxy S22 Series">Samsung Galaxy S22 Series</option>
+                            <option value="Samsung Galaxy A Series">Samsung Galaxy A Series</option>
+                        </select>
+                    </div>
+                    <div class="editor-form-group">
+                        <label for="prodStorage">Storage (Contoh: 128GB, 256GB, 512GB)</label>
+                        <input type="text" id="prodStorage" placeholder="Contoh: 256GB" required />
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="editor-form-group">
+                        <label for="prodColor">Warna (Contoh: Desert Titanium)</label>
+                        <input type="text" id="prodColor" placeholder="Contoh: Space Black" required />
+                    </div>
+                    <div class="editor-form-group">
+                        <label for="prodCondition">Kondisi (Contoh: Bekas (Like New), Baru (BNIB))</label>
+                        <input type="text" id="prodCondition" placeholder="Contoh: Bekas (Mulus 99%)" required />
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="editor-form-group">
+                        <label for="prodPrice">Harga Rupiah (Angka saja)</label>
+                        <input type="number" id="prodPrice" placeholder="Contoh: 15500000" required />
+                    </div>
+                    <div class="editor-form-group">
+                        <label for="prodStock">Stok Barang</label>
+                        <input type="number" id="prodStock" min="1" placeholder="Contoh: 3" required />
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="editor-form-group">
+                        <label for="prodBadge">Badge Khusus (Opsional)</label>
+                        <select id="prodBadge">
+                            <option value="">Tidak ada badge</option>
+                            <option value="New">New</option>
+                            <option value="Hot">Hot</option>
+                            <option value="Promo">Promo</option>
+                            <option value="Best Buy">Best Buy</option>
+                        </select>
+                    </div>
+                    <div class="editor-form-group">
+                        <label for="prodImage">URL Gambar Produk</label>
+                        <input type="url" id="prodImage" placeholder="Masukkan URL gambar Unsplash/Hosting" required />
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeProductModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan <i class="fa-solid fa-circle-check" style="margin-left: 5px;"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" style="margin-top: 80px;">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 CekGadget.id. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Admin dashboard logic control -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAdminAuth();
+        });
+
+        // Check login credentials and show appropriate views
+        function checkAdminAuth() {
+            const isLoggedIn = localStorage.getItem('cekgadget_admin_logged_in') === 'true';
+            const loginView = document.getElementById('loginView');
+            const dashboardView = document.getElementById('dashboardView');
+            
+            if (isLoggedIn) {
+                loginView.style.display = 'none';
+                dashboardView.style.display = 'block';
+                loadDashboardData();
+            } else {
+                loginView.style.display = 'flex';
+                dashboardView.style.display = 'none';
+            }
+            updateNavbar();
+        }
+
+        // Handle Admin Login Action
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            const errorAlert = document.getElementById('loginError');
+
+            // Allow 'admin' or 'admin@cekgadget.id' with password 'admin123'
+            if ((email === 'admin@cekgadget.id' || email === 'admin') && password === 'admin123') {
+                localStorage.setItem('cekgadget_admin_logged_in', 'true');
+                errorAlert.style.display = 'none';
+                checkAdminAuth();
+            } else {
+                errorAlert.style.display = 'flex';
+                document.getElementById('loginErrorText').textContent = 'Kredensial login admin salah!';
+            }
+        }
+
+        // Logout admin
+        function adminLogout() {
+            localStorage.removeItem('cekgadget_admin_logged_in');
+            checkAdminAuth();
+        }
+
+        // Switch panel tabs
+        function switchTab(tabId, btnElement) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Deactivate all buttons
+            const buttons = document.querySelectorAll('.admin-tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Activate chosen tab
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        // Load stats and catalog data
+        function loadDashboardData() {
+            const products = JSON.parse(localStorage.getItem('cekgadget_products')) || [];
+            
+            // Set statistics counters
+            document.getElementById('statTotalProducts').textContent = products.length;
+            
+            const countNew = products.filter(p => p.condition_status.toLowerCase().includes('baru') || p.condition_status.toLowerCase().includes('bnib')).length;
+            const countUsed = products.filter(p => p.condition_status.toLowerCase().includes('bekas') || p.condition_status.toLowerCase().includes('second')).length;
+            
+            document.getElementById('statNewProducts').textContent = countNew;
+            document.getElementById('statUsedProducts').textContent = countUsed;
+
+            // Load Hero editor configurations
+            const customHero = localStorage.getItem('cekgadget_hero_image');
+            const heroUrlInput = document.getElementById('heroImageUrl');
+            const heroPreview = document.getElementById('heroLivePreview');
+
+            if (customHero) {
+                heroUrlInput.value = customHero;
+                heroPreview.src = customHero;
+                highlightActivePreset(customHero);
+            } else {
+                heroUrlInput.value = '';
+                heroPreview.src = 'assets/images/hero.png';
+                highlightActivePreset('');
+            }
+
+            // Load Table rows
+            renderProductsTable(products);
+
+            // Load Submissions rows
+            const submissions = JSON.parse(localStorage.getItem('cekgadget_submissions')) || [];
+            renderSubmissionsTable(submissions);
+        }
+
+        // Render product rows in table
+        function renderProductsTable(products) {
+            const tableBody = document.getElementById('adminProductTableBody');
+            tableBody.innerHTML = '';
+
+            if (products.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="admin-table-empty">
+                            <i class="fa-solid fa-boxes-packing"></i>
+                            <p>Belum ada produk di etalase/showcase CekGadget.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            products.forEach(product => {
+                const tr = document.createElement('tr');
+                
+                const badgeHTML = product.badge ? `
+                    <span class="admin-badge badge-new">${escapeHTML(product.badge)}</span>
+                ` : `<span style="color: var(--text-muted); font-size: 0.85rem;">-</span>`;
+
+                const condBadgeClass = product.condition_status.toLowerCase().includes('baru') || product.condition_status.toLowerCase().includes('bnib') ? 'badge-new' : 'badge-used';
+
+                tr.innerHTML = `
+                    <td>
+                        <div class="product-cell">
+                            <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" onerror="this.src='https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=600&q=80'">
+                            <span>${escapeHTML(product.name)}</span>
+                        </div>
+                    </td>
+                    <td>${escapeHTML(product.series)}</td>
+                    <td>
+                        <div style="font-size: 0.85rem; color: var(--text-color);">${escapeHTML(product.storage)}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHTML(product.color)}</div>
+                    </td>
+                    <td><span class="admin-badge ${condBadgeClass}">${escapeHTML(product.condition_status)}</span></td>
+                    <td style="font-weight: bold; color: var(--primary-color);">${escapeHTML(product.price)}</td>
+                    <td style="text-align: center;">${badgeHTML}</td>
+                    <td style="text-align: center; font-weight: 600;">${product.stock || 1}</td>
+                    <td>
+                        <div class="action-btn-group" style="justify-content: center;">
+                            <button class="action-btn edit" onclick="editProduct(${product.id})" title="Edit iPhone">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteProduct(${product.id})" title="Hapus iPhone">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Live updating preview for Hero image
+        function updateHeroPreview(url) {
+            const livePreview = document.getElementById('heroLivePreview');
+            livePreview.src = url || 'assets/images/hero.png';
+            highlightActivePreset(url);
+        }
+
+        // Select Unsplash preset
+        function selectPreset(url) {
+            document.getElementById('heroImageUrl').value = url;
+            updateHeroPreview(url);
+        }
+
+        // Helper to visual check preset items
+        function highlightActivePreset(url) {
+            const presets = document.querySelectorAll('.preset-item');
+            presets.forEach(item => {
+                const img = item.querySelector('img');
+                if (img && img.src === url) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Save hero image setting
+        function saveHeroImage(event) {
+            event.preventDefault();
+            const url = document.getElementById('heroImageUrl').value.trim();
+            if (url) {
+                localStorage.setItem('cekgadget_hero_image', url);
+                alert('Gambar hero berhasil disimpan! Silakan cek beranda untuk melihat perubahan.');
+                loadDashboardData();
+            }
+        }
+
+        // Reset hero image to original
+        function resetHeroImage() {
+            localStorage.removeItem('cekgadget_hero_image');
+            alert('Gambar hero dikembalikan ke default.');
+            loadDashboardData();
+        }
+
+        // PRODUCT MODAL OPERATIONS
+        function openProductModal(action, productId = null) {
+            const modal = document.getElementById('productModal');
+            const title = document.getElementById('modalTitle');
+            const form = document.getElementById('productForm');
+            const actionInput = document.getElementById('formProductAction');
+            const idInput = document.getElementById('formProductId');
+            
+            form.reset();
+            actionInput.value = action;
+            idInput.value = productId || '';
+            
+            if (action === 'add') {
+                title.innerHTML = '<i class="fa-solid fa-plus-circle" style="color: var(--primary-color);"></i> Tambah iPhone Baru';
+            } else if (action === 'edit') {
+                title.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color: var(--secondary-color);"></i> Edit Data iPhone';
+                
+                // Prefill form values
+                const products = JSON.parse(localStorage.getItem('cekgadget_products')) || [];
+                const product = products.find(p => p.id === parseInt(productId));
+                
+                if (product) {
+                    document.getElementById('prodName').value = product.name;
+                    document.getElementById('prodSeries').value = product.series;
+                    document.getElementById('prodStorage').value = product.storage;
+                    document.getElementById('prodColor').value = product.color;
+                    document.getElementById('prodCondition').value = product.condition_status;
+                    document.getElementById('prodPrice').value = product.price_numeric;
+                    document.getElementById('prodStock').value = product.stock || 1;
+                    document.getElementById('prodBadge').value = product.badge || '';
+                    document.getElementById('prodImage').value = product.image;
+                }
+            }
+            
+            modal.classList.add('show');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.remove('show');
+        }
+
+        // Save (Add or Update) product details
+        function saveProductData(event) {
+            event.preventDefault();
+            
+            const action = document.getElementById('formProductAction').value;
+            const productId = document.getElementById('formProductId').value;
+            
+            const name = document.getElementById('prodName').value.trim();
+            const series = document.getElementById('prodSeries').value;
+            const storage = document.getElementById('prodStorage').value.trim();
+            const color = document.getElementById('prodColor').value.trim();
+            const condition_status = document.getElementById('prodCondition').value.trim();
+            const price_numeric = parseInt(document.getElementById('prodPrice').value);
+            const stock = parseInt(document.getElementById('prodStock').value) || 1;
+            const badge = document.getElementById('prodBadge').value;
+            const image = document.getElementById('prodImage').value.trim();
+            
+            // Format price string (e.g. 15500000 -> Rp 15.500.000)
+            const price = 'Rp ' + price_numeric.toLocaleString('id-ID');
+
+            let products = JSON.parse(localStorage.getItem('cekgadget_products')) || [];
+
+            if (action === 'add') {
+                // Find next available ID
+                const nextId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                
+                const newProduct = {
+                    id: nextId,
+                    name,
+                    series,
+                    storage,
+                    color,
+                    condition_status,
+                    price_numeric,
+                    price,
+                    image,
+                    badge: badge || null,
+                    stock
+                };
+                
+                products.unshift(newProduct); // Add to beginning of showcase list
+                alert('Produk baru berhasil ditambahkan!');
+            } else if (action === 'edit') {
+                const index = products.findIndex(p => p.id === parseInt(productId));
+                if (index !== -1) {
+                    products[index] = {
+                        ...products[index],
+                        name,
+                        series,
+                        storage,
+                        color,
+                        condition_status,
+                        price_numeric,
+                        price,
+                        image,
+                        badge: badge || null,
+                        stock
+                    };
+                    alert('Data produk berhasil diperbarui!');
+                }
+            }
+
+            localStorage.setItem('cekgadget_products', JSON.stringify(products));
+            closeProductModal();
+            loadDashboardData();
+        }
+
+        // Trigger Edit modal
+        function editProduct(id) {
+            openProductModal('edit', id);
+        }
+
+        // Delete Product Action
+        function deleteProduct(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus produk ini dari showcase/etalase?')) {
+                let products = JSON.parse(localStorage.getItem('cekgadget_products')) || [];
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem('cekgadget_products', JSON.stringify(products));
+                alert('Produk berhasil dihapus!');
+                loadDashboardData();
+            }
+        }
+
+        // Render submissions rows in table
+        function renderSubmissionsTable(submissions) {
+            const tableBody = document.getElementById('adminSubmissionsTableBody');
+            tableBody.innerHTML = '';
+
+            // Only show Pending submissions. Processed ones are hidden (history not visible to admin).
+            const pendingSubmissions = submissions.filter(sub => sub.status === 'Pending');
+
+            if (pendingSubmissions.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="11" class="admin-table-empty">
+                            <i class="fa-solid fa-handshake-slash"></i>
+                            <p>Belum ada pengajuan penjualan gadget pending masuk dari pelanggan.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Show newest submissions first
+            const sorted = [...pendingSubmissions].reverse();
+
+            sorted.forEach(sub => {
+                const tr = document.createElement('tr');
+                
+                let statusBadgeClass = 'status-pending';
+                if (sub.status === 'Approved') statusBadgeClass = 'status-approved';
+                if (sub.status === 'Rejected') statusBadgeClass = 'status-rejected';
+
+                let actionButtonsHTML = '';
+                if (sub.status === 'Pending') {
+                    actionButtonsHTML = `
+                        <div class="action-btn-group" style="justify-content: center;">
+                            <button class="action-btn approve" onclick="approveSubmission(${sub.id})" style="padding: 0 10px; width: auto; height: 30px; font-size: 0.8rem; font-weight: bold; gap: 4px;" title="Setujui & Masukkan Etalase">
+                                <i class="fa-solid fa-check"></i> ACC
+                            </button>
+                            <button class="action-btn delete" onclick="rejectSubmission(${sub.id})" style="padding: 0 10px; width: auto; height: 30px; font-size: 0.8rem; font-weight: bold; gap: 4px;" title="Tolak Pengajuan">
+                                <i class="fa-solid fa-xmark"></i> Tolak
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    actionButtonsHTML = `<span style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">Diproses</span>`;
+                }
+
+                const priceFormatted = 'Rp ' + sub.expected_price.toLocaleString('id-ID');
+
+                tr.innerHTML = `
+                    <td style="font-weight: 600; color: var(--primary-color);">CG-SELL-${10000 + sub.id}</td>
+                    <td>
+                        <div style="font-weight: 600; color: var(--text-color);">${escapeHTML(sub.seller_name || 'Tamu')}</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted);"><i class="fa-brands fa-whatsapp" style="color: #25d366; margin-right: 3px;"></i> ${escapeHTML(sub.seller_phone || '-')}</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted);"><i class="fa-solid fa-envelope" style="margin-right: 3px;"></i> ${escapeHTML(sub.seller_email || '-')}</div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted); max-width: 150px; white-space: normal; line-height: 1.2; margin-top: 3px;" title="${escapeHTML(sub.seller_address || '-')}">
+                            <i class="fa-solid fa-map-pin" style="margin-right: 3px;"></i> ${escapeHTML(sub.seller_address || '-')}
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600; color: var(--text-color);">${escapeHTML(sub.gadget_name)}</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted);">${escapeHTML(sub.series)}</div>
+                    </td>
+                    <td>
+                        <div style="font-size: 0.85rem; color: var(--text-color);">${escapeHTML(sub.storage)}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHTML(sub.color)}</div>
+                    </td>
+                    <td><span class="admin-badge badge-used">${escapeHTML(sub.condition_status)}</span></td>
+                    <td style="font-size: 0.82rem; max-width: 120px; white-space: normal;">${escapeHTML(sub.accessories)}</td>
+                    <td style="font-weight: bold; color: var(--primary-color);">${priceFormatted}</td>
+                    <td style="font-size: 0.82rem; max-width: 150px; white-space: normal; color: var(--text-muted); font-style: italic;">
+                        ${sub.description ? escapeHTML(sub.description) : '-'}
+                    </td>
+                    <td style="text-align: center;">
+                        <img class="submission-photo-preview" src="${escapeHTML(sub.photo)}" alt="Foto Fisik" onerror="this.src='assets/images/default-phone.png'">
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="admin-badge ${statusBadgeClass}">${escapeHTML(sub.status)}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        ${actionButtonsHTML}
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // ACC / Approve Submission: update status & add to etalase automatically
+        function approveSubmission(id) {
+            if (confirm('Apakah Anda yakin ingin MENYETUJUI pengajuan ini? Gadget ini akan secara otomatis ditambahkan ke katalog showcase Anda.')) {
+                let submissions = JSON.parse(localStorage.getItem('cekgadget_submissions')) || [];
+                const subIndex = submissions.findIndex(s => s.id === id);
+                
+                if (subIndex !== -1) {
+                    const sub = submissions[subIndex];
+                    sub.status = 'Approved';
+                    
+                    // Add to CekGadget Products list automatically
+                    let products = JSON.parse(localStorage.getItem('cekgadget_products')) || [];
+                    const nextId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                    
+                    const priceFormatted = 'Rp ' + sub.expected_price.toLocaleString('id-ID');
+                    
+                    const newProduct = {
+                        id: nextId,
+                        name: sub.gadget_name + ' - ' + sub.storage,
+                        series: sub.series,
+                        storage: sub.storage,
+                        color: sub.color,
+                        condition_status: sub.condition_status,
+                        price_numeric: sub.expected_price,
+                        price: priceFormatted,
+                        image: sub.photo,
+                        badge: 'Best Buy', // Default badge for approved user products
+                        stock: 1
+                    };
+                    
+                    products.unshift(newProduct);
+                    localStorage.setItem('cekgadget_products', JSON.stringify(products));
+                    localStorage.setItem('cekgadget_submissions', JSON.stringify(submissions));
+                    
+                    alert('Pengajuan disetujui! Gadget telah dimasukkan ke showcase.');
+                    loadDashboardData();
+                }
+            }
+        }
+
+        // Reject Submission: update status only
+        function rejectSubmission(id) {
+            if (confirm('Apakah Anda yakin ingin MENOLAK pengajuan penjualan ini?')) {
+                let submissions = JSON.parse(localStorage.getItem('cekgadget_submissions')) || [];
+                const subIndex = submissions.findIndex(s => s.id === id);
+                
+                if (subIndex !== -1) {
+                    submissions[subIndex].status = 'Rejected';
+                    localStorage.setItem('cekgadget_submissions', JSON.stringify(submissions));
+                    
+                    alert('Pengajuan penjualan telah ditolak.');
+                    loadDashboardData();
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
