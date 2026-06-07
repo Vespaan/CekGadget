@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Etalase iPhone Premium - CekGadget</title>
+    <!-- Base Styles and Specialized Styles -->
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/showcase.css" />
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body class="showcase-page">
+    <!-- Glowing background effects -->
+    <div class="showcase-glow-1"></div>
+    <div class="showcase-glow-2"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-mobile-screen"></i> CekGadget
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html#home">Home</a></li>
+                <li><a href="index.html#features">Mengapa Kami</a></li>
+                <li><a href="showcase.html" class="active">Beli Gadget</a></li>
+                <li><a href="sell.html">Jual Gadgetmu</a></li>
+            </ul>
+            <!-- Loaded dynamically by app.js -->
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container showcase-container">
+
+        <!-- Showcase Header -->
+        <header class="showcase-header">
+            <h1>Etalase iPhone Premium</h1>
+            <p>Jelajahi koleksi iPhone terbaik kami yang telah lolos uji kualitas (QC) ketat. Beli sekarang dengan garansi penuh CekGadget.</p>
+        </header>
+
+        <!-- Dynamic Layout: Filter Panel + Catalog Grid -->
+        <div class="showcase-layout">
+            
+            <!-- Sidebar Filter Panel -->
+            <aside class="filter-panel glass">
+                <h3><i class="fa-solid fa-sliders"></i> Filter & Cari</h3>
+                
+                <form id="filterForm" onsubmit="event.preventDefault(); applyFilters();">
+                    
+                    <!-- Search Input -->
+                    <div class="filter-group">
+                        <h4>Pencarian</h4>
+                        <div class="search-wrapper">
+                            <input type="text" id="searchQuery" class="search-input" placeholder="Cari model, warna..." oninput="applyFilters()" />
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </div>
+                    </div>
+
+                    <!-- Series Filter -->
+                    <div class="filter-group">
+                        <h4>Seri iPhone</h4>
+                        <select id="seriesFilter" class="filter-select" onchange="applyFilters()">
+                            <option value="">Semua Seri</option>
+                            <option value="iPhone 16 Series">iPhone 16 Series</option>
+                            <option value="iPhone 15 Series">iPhone 15 Series</option>
+                            <option value="iPhone 14 Series">iPhone 14 Series</option>
+                            <option value="iPhone 13 Series">iPhone 13 Series</option>
+                        </select>
+                    </div>
+
+                    <!-- Condition Filter -->
+                    <div class="filter-group">
+                        <h4>Kondisi Gadget</h4>
+                        <div class="filter-options">
+                            <label class="filter-label-card active" id="condLabelAll">
+                                <input type="radio" name="condition" value="" checked onchange="updateRadioSelection('all'); applyFilters();" />
+                                <span>Semua Kondisi</span>
+                            </label>
+                            <label class="filter-label-card" id="condLabelNew">
+                                <input type="radio" name="condition" value="Baru" onchange="updateRadioSelection('new'); applyFilters();" />
+                                <span>Baru (BNIB)</span>
+                            </label>
+                            <label class="filter-label-card" id="condLabelUsed">
+                                <input type="radio" name="condition" value="Bekas" onchange="updateRadioSelection('used'); applyFilters();" />
+                                <span>Bekas Premium</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Price Sorting -->
+                    <div class="filter-group">
+                        <h4>Urutkan Harga</h4>
+                        <select id="sortOrder" class="filter-select" onchange="applyFilters()">
+                            <option value="newest">Rekomendasi / Terbaru</option>
+                            <option value="price_asc">Harga: Terendah ke Tinggi</option>
+                            <option value="price_desc">Harga: Tertinggi ke Rendah</option>
+                        </select>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="filter-buttons">
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-check"></i> Terapkan</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="resetBtn" onclick="resetFilters()" style="display: none;"><i class="fa-solid fa-rotate-left"></i> Reset Filter</button>
+                    </div>
+
+                </form>
+            </aside>
+
+            <!-- Catalog Section -->
+            <section class="catalog-section">
+                
+                <!-- Catalog Stats Bar -->
+                <div class="catalog-stats-bar glass">
+                    <p>Menampilkan <span class="highlight" id="catalogCount">0</span> pilihan iPhone terbaik</p>
+                    <p style="font-size: 0.85rem; display: none;" id="activeFilterTags">Filter aktif: </p>
+                </div>
+
+                <!-- Showcase Grid Container -->
+                <div id="showcaseGrid" class="showcase-grid">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state glass" style="display: none;">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <h3>Produk Tidak Ditemukan</h3>
+                    <p>Maaf, kami tidak dapat menemukan iPhone yang sesuai dengan kriteria filter atau kata kunci pencarian Anda.</p>
+                    <button class="btn btn-primary" onclick="resetFilters()"><i class="fa-solid fa-rotate-left"></i> Bersihkan Filter</button>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="index.html" class="logo">
+                        <i class="fa-solid fa-mobile-screen"></i> CekGadget.id
+                    </a>
+                    <p>Platform terpercaya untuk jual beli gadget impian Anda. Temukan penawaran terbaik setiap harinya.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Tautan Cepat</h4>
+                    <ul>
+                        <li><a href="index.html#home">Home</a></li>
+                        <li><a href="showcase.html">Beli Gadget</a></li>
+                        <li><a href="sell.html">Jual Gadget</a></li>
+                        <li><a href="admin.html"><i class="fa-solid fa-user-shield"></i> Portal Admin</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Hubungi Kami</h4>
+                    <ul>
+                        <li><i class="fa-solid fa-envelope"></i> CekGadget.id</li>
+                        <li><i class="fa-solid fa-phone"></i> +62 812 3456 7890</li>
+                        <li><i class="fa-solid fa-location-dot"></i> Yogyakarta, Indonesia</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 CekGadget.id. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Load shared app state -->
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Check for URL query params on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const query = urlParams.get('q') || '';
+            const series = urlParams.get('series') || '';
+            const condition = urlParams.get('condition') || '';
+            const filterType = urlParams.get('filter') || ''; // Checks for 'Promo'
+            
+            if (query) {
+                document.getElementById('searchQuery').value = query;
+            }
+            if (series) {
+                document.getElementById('seriesFilter').value = series;
+            }
+            if (condition) {
+                const radioId = condition === 'Baru' ? 'new' : 'used';
+                document.querySelector(`input[name="condition"][value="${condition}"]`).checked = true;
+                updateRadioSelection(radioId);
+            }
+            if (filterType === 'Promo') {
+                // Set keyword promo or sorting or similar
+                document.getElementById('searchQuery').value = 'Promo';
+            }
+
+            applyFilters();
+        });
+
+        function updateRadioSelection(selectedType) {
+            document.getElementById('condLabelAll').classList.remove('active');
+            document.getElementById('condLabelNew').classList.remove('active');
+            document.getElementById('condLabelUsed').classList.remove('active');
+
+            if (selectedType === 'all') {
+                document.getElementById('condLabelAll').classList.add('active');
+            } else if (selectedType === 'new') {
+                document.getElementById('condLabelNew').classList.add('active');
+            } else if (selectedType === 'used') {
+                document.getElementById('condLabelUsed').classList.add('active');
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('searchQuery').value = '';
+            document.getElementById('seriesFilter').value = '';
+            document.querySelector('input[name="condition"][value=""]').checked = true;
+            updateRadioSelection('all');
+            document.getElementById('sortOrder').value = 'newest';
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const searchVal = document.getElementById('searchQuery').value.trim().toLowerCase();
+            const seriesVal = document.getElementById('seriesFilter').value;
+            const conditionVal = document.querySelector('input[name="condition"]:checked').value;
+            const sortVal = document.getElementById('sortOrder').value;
+
+            // Load products database
+            const products = JSON.parse(localStorage.getItem('cekgadget_products')) || [];
+
+            // Filter products
+            let filtered = products.filter(product => {
+                // Search query match
+                if (searchVal) {
+                    const matchName = product.name.toLowerCase().includes(searchVal);
+                    const matchColor = product.color.toLowerCase().includes(searchVal);
+                    const matchSeries = product.series.toLowerCase().includes(searchVal);
+                    const matchBadge = product.badge && product.badge.toLowerCase().includes(searchVal);
+                    if (!matchName && !matchColor && !matchSeries && !matchBadge) {
+                        return false;
+                    }
+                }
+
+                // Series dropdown match
+                if (seriesVal && product.series !== seriesVal) {
+                    return false;
+                }
+
+                // Condition radio match
+                if (conditionVal) {
+                    if (conditionVal === 'Baru' && !product.condition_status.startsWith('Baru')) {
+                        return false;
+                    }
+                    if (conditionVal === 'Bekas' && !product.condition_status.startsWith('Bekas')) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            // Sort products
+            if (sortVal === 'price_asc') {
+                filtered.sort((a, b) => a.price_numeric - b.price_numeric);
+            } else if (sortVal === 'price_desc') {
+                filtered.sort((a, b) => b.price_numeric - a.price_numeric);
+            } else {
+                // Default / Newest: sort by ID descending
+                filtered.sort((a, b) => b.id - a.id);
+            }
+
+            // Render stats bar details
+            document.getElementById('catalogCount').textContent = filtered.length;
+            const resetBtn = document.getElementById('resetBtn');
+            const activeFilterTags = document.getElementById('activeFilterTags');
+
+            let activeTags = [];
+            if (searchVal) activeTags.push(`"${escapeHTML(searchVal)}"`);
+            if (seriesVal) activeTags.push(escapeHTML(seriesVal));
+            if (conditionVal) activeTags.push(escapeHTML(conditionVal === 'Baru' ? 'Baru' : 'Bekas Premium'));
+
+            if (activeTags.length > 0) {
+                resetBtn.style.display = 'inline-block';
+                activeFilterTags.textContent = 'Filter aktif: ' + activeTags.join(', ');
+                activeFilterTags.style.display = 'block';
+            } else {
+                resetBtn.style.display = 'none';
+                activeFilterTags.style.display = 'none';
+            }
+
+            // Render grid
+            const showcaseGrid = document.getElementById('showcaseGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length > 0) {
+                showcaseGrid.style.display = 'grid';
+                emptyState.style.display = 'none';
+                showcaseGrid.innerHTML = '';
+
+                filtered.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card showcase-card glass reveal';
+
+                    const badgeHTML = product.badge ? `
+                        <div class="badge" style="background: linear-gradient(135deg, #ef4444, #b91c1c);">${escapeHTML(product.badge)}</div>
+                    ` : '';
+
+                    const condTagClass = product.condition_status.startsWith('Baru') ? 'tag-new' : 'tag-used';
+
+                    card.innerHTML = `
+                        <div class="product-image">
+                            ${badgeHTML}
+                            <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy" />
+                        </div>
+                        <div class="product-info">
+                            <div>
+                                <h3>${escapeHTML(product.name)}</h3>
+                                
+                                <!-- Meta Tags (Storage, Color, Condition) -->
+                                <div class="card-meta-tags">
+                                    <span class="meta-tag ${condTagClass}">
+                                        ${escapeHTML(product.condition_status)}
+                                    </span>
+                                    <span class="meta-tag tag-storage">
+                                        <i class="fa-solid fa-hard-drive" style="font-size: 0.75rem; margin-right: 3px;"></i> ${escapeHTML(product.storage)}
+                                    </span>
+                                    <span class="meta-tag tag-color">
+                                        <i class="fa-solid fa-palette" style="font-size: 0.75rem; margin-right: 3px;"></i> ${escapeHTML(product.color)}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                             <div class="price-row" style="margin-top: 15px;">
+                                <span class="price">${escapeHTML(product.price)}</span>
+                                ${localStorage.getItem('cekgadget_admin_logged_in') === 'true' ? `
+                                    <button class="btn btn-outline btn-sm" disabled style="opacity: 0.6; cursor: not-allowed; border-color: rgba(255,255,255,0.2); color: var(--text-muted);">
+                                        <i class="fa-solid fa-ban"></i> Mode Admin
+                                    </button>
+                                ` : `
+                                    <a href="payment.html?product=${product.id}" class="btn btn-primary btn-sm">
+                                        Beli Sekarang <i class="fa-solid fa-arrow-right" style="margin-left: 5px; font-size: 0.8rem;"></i>
+                                    </a>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                    showcaseGrid.appendChild(card);
+                });
+            } else {
+                showcaseGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CekGadget - Jual Beli Smartphone Premium</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-mobile-screen"></i> CekGadget
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html#home">Home</a></li>
+                <li><a href="index.html#features">Mengapa Kami</a></li>
+                <li><a href="showcase.html">Beli Gadget</a></li>
+                <li><a href="sell.html">Jual Gadgetmu</a></li>
+            </ul>
+            <!-- User menu loaded dynamically by app.js -->
+        </div>
+    </nav>
+
+    <header id="home" class="hero">
+        <div class="container hero-container">
+            <div class="hero-content reveal">
+                <h1>Temukan Smartphone Impianmu Sekarang.</h1>
+                <p>Platform jual beli gadget paling aman, cepat, dan terpercaya. Upgrade gaya hidup digitalmu bersama
+                    CekGadget.</p>
+                <div class="hero-buttons">
+                    <a href="showcase.html" class="btn btn-primary btn-lg">Beli Sekarang <i
+                            class="fa-solid fa-arrow-right"></i></a>
+                    <a href="sell.html" class="btn btn-outline btn-lg">Jual Gadgetmu</a>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <h3>10K+</h3>
+                        <p>Pengguna Aktif</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>5K+</h3>
+                        <p>Transaksi Sukses</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>99%</h3>
+                        <p>Rating Positif</p>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image reveal">
+                <!-- Glowing background effect -->
+                <div class="glow-circle"></div>
+                <img id="heroPhoneImage" src="assets/images/hero.png" alt="Premium Smartphone" class="floating">
+            </div>
+        </div>
+    </header>
+
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-title reveal">
+                <h2>Mengapa Memilih Kami?</h2>
+                <p>Kami memberikan pengalaman terbaik dalam bertransaksi gadget.</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card reveal glass">
+                    <div class="icon-wrapper">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3>Transaksi Aman</h3>
+                    <p>Sistem pembayaran rekber dan garansi uang kembali jika barang tidak sesuai.</p>
+                </div>
+                <div class="feature-card reveal glass">
+                    <div class="icon-wrapper">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3>Pengiriman Cepat</h3>
+                    <p>Barang dikirim di hari yang sama dengan asuransi pengiriman terpercaya.</p>
+                </div>
+                <div class="feature-card reveal glass">
+                    <div class="icon-wrapper">
+                        <i class="fa-solid fa-check-double"></i>
+                    </div>
+                    <h3>Kualitas Terjamin</h3>
+                    <p>Semua produk telah melewati tahap Quality Control (QC) yang ketat oleh ahlinya.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="products" class="products">
+        <div class="container">
+            <div class="section-title reveal">
+                <h2>Produk Unggulan</h2>
+                <p>Pilihan smartphone terbaik dengan harga bersaing.</p>
+            </div>
+            <div class="product-grid" id="productGrid">
+                <!-- Dynamic Products loaded via JS -->
+            </div>
+            <div class="text-center mt-4 reveal">
+                <a href="showcase.html" class="btn btn-outline">Lihat Semua Produk</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="index.html" class="logo">
+                        <i class="fa-solid fa-mobile-screen"></i> CekGadget.id
+                    </a>
+                    <p>Platform terpercaya untuk jual beli gadget impian Anda. Temukan penawaran terbaik setiap harinya.
+                    </p>
+                </div>
+                <div class="footer-col">
+                    <h4>Tautan Cepat</h4>
+                    <ul>
+                        <li><a href="index.html#home">Home</a></li>
+                        <li><a href="showcase.html">Beli Gadget</a></li>
+                        <li><a href="sell.html">Jual Gadget</a></li>
+                        <li><a href="admin.html"><i class="fa-solid fa-user-shield"></i> Portal Admin</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Hubungi Kami</h4>
+                    <ul>
+                        <li><i class="fa-solid fa-envelope"></i> CekGadget.id</li>
+                        <li><i class="fa-solid fa-phone"></i> +62 812 3456 7890</li>
+                        <li><i class="fa-solid fa-location-dot"></i> Yogyakarta, Indonesia</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 CekGadget.id. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Load shared app state first -->
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Render dynamic featured products on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if custom hero image exists
+            const customHero = localStorage.getItem('cekgadget_hero_image');
+            if (customHero) {
+                const heroImg = document.getElementById('heroPhoneImage');
+                if (heroImg) {
+                    heroImg.src = customHero;
+                }
+            }
+
+            const productGrid = document.getElementById('productGrid');
+            const products = JSON.parse(localStorage.getItem('cekgadget_products')) || [];
+            
+            // Just display the first 3 featured products
+            const featured = products.slice(0, 3);
+            
+            productGrid.innerHTML = '';
+            featured.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card reveal glass';
+                
+                const badgeHTML = product.badge ? `<div class="badge">${escapeHTML(product.badge)}</div>` : '';
+                
+                card.innerHTML = `
+                    <div class="product-image">
+                        ${badgeHTML}
+                        <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}">
+                    </div>
+                    <div class="product-info">
+                        <h3>${escapeHTML(product.name)}</h3>
+                        <p class="condition">Kondisi: ${escapeHTML(product.condition_status)}</p>
+                        <div class="price-row">
+                            <span class="price">${escapeHTML(product.price)}</span>
+                            <a href="payment.html?product=${product.id}" class="btn btn-primary btn-sm"><i class="fa-solid fa-cart-shopping"></i></a>
+                        </div>
+                    </div>
+                `;
+                productGrid.appendChild(card);
+            });
+        });
+    </script>
+</body>
+
+</html>
